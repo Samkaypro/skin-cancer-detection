@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="result-hero">
+    <div class="result-header">
+        <h1 class="result-title">Analysis Complete</h1>
+        <p class="result-subtitle">Your skin lesion has been analyzed by our dual AI system</p>
+    </div>
+</div>
+
+<div class="result-content-wrapper">
+    <div class="result-grid">
+        <!-- Image Section -->
+        <div class="glass-card image-card">
+            <div class="card-header">
+                <i class="fas fa-image"></i>
+                <h3>Analyzed Image</h3>
+            </div>
+            <div class="image-container">
+                <img src="data:image/png;base64, {{result.get('image')}}" class="analyzed-image" alt="Analyzed skin lesion">
+            </div>
+        </div>
+
+        <!-- Prediction Section -->
+        <div class="glass-card prediction-card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i>
+                <h3>ML Model Prediction</h3>
+            </div>
+            <div class="prediction-result">
+                {% set class_name = result.get('class', '') %}
+                {% set css_class = class_name.lower().replace(' ', '-').replace('_', '-') if class_name else 'unknown' %}
+                <div class="prediction-badge {{css_class}}">
+                    <i class="fas fa-{{'shield-check' if 'benign' in class_name.lower() or 'keratosis' in class_name.lower() or 'dermatofibroma' in class_name.lower() or 'nevi' in class_name.lower() or 'vascular' in class_name.lower() else 'exclamation-triangle'}}"></i>
+                    <span class="prediction-text">{{class_name}}</span>
+                </div>
+                <p class="prediction-description">
+                    {% if result.get("class") and "Benign" in result.get("class") %}
+                        The ML model has classified this lesion as <strong>benign</strong>. This suggests the lesion is likely non-cancerous, but we always recommend consulting with a healthcare professional for proper medical evaluation.
+                    {% elif result.get("class") and "Melanoma" in result.get("class") %}
+                        The ML model has classified this lesion as <strong>malignant</strong>. This indicates a higher risk and we strongly recommend seeking immediate medical attention from a dermatologist or healthcare provider.
+                    {% elif result.get("class") and "carcinoma" in result.get("class") %}
+                        The ML model has classified this lesion as <strong>malignant</strong>. This indicates a higher risk and we strongly recommend seeking immediate medical attention from a dermatologist or healthcare provider.
+                    {% else %}
+                        The ML model has analyzed your skin lesion. Please review the detailed results below and consult with a healthcare professional for proper medical evaluation.
+                    {% endif %}
+                </p>
+                
+                <!-- Enhanced Confidence Display -->
+                {% if result.get("confidence") %}
+                <div class="confidence-display enhanced">
+                    <div class="confidence-main">
+                        <span class="confidence-label">ML Confidence:</span>
+                        <span class="confidence-value">{{"%.1f"|format(result.get("confidence") * 100)}}%</span>
+                  
+                    </div>
+                </div>
+                {% elif result.get("confidence") is not none %}
+                <!-- Fallback confidence display -->
+                <div class="confidence-display">
+                    <span class="confidence-label">ML Confidence:</span>
+                    <span class="confidence-value">{{"%.1f"|format(result.get("confidence") * 100)}}%</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 3 Predictions Section -->
+    {% if result.get("top_3_predictions") and result.get("top_3_predictions")|length > 0 %}
+    <div class="top-3-predictions-section">
+        <div class="glass-card top-3-card">
+            <div class="card-header">
+                <i class="fas fa-trophy"></i>
+                <h3>Detailed Model Analysis</h3>
+                <p>Model's most confident classifications</p>
+            </div>
+            <div class="top-3-grid">
+                {% for prediction in result.get("top_3_predictions", []) %}
+                {% if prediction and prediction|length >= 2 %}
+                {% set is_top = loop.index == 1 %}
+                {% set rank_class = 'rank-' + loop.index|string %}
+                <div class="top-3-item {{rank_class}} {{'top-prediction' if is_top else ''}}">
+                    <div class="rank-badge">
+                        <span class="rank-number">{{loop.index}}</span>
+                        {% if is_top %}
+                        <i class="fas fa-crown"></i>
+                        {% endif %}
+                    </div>
+                    <div class="prediction-content">
+                        <h4 class="prediction-name">{{prediction[0]}}</h4>
+                        <div class="prediction-confidence">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: {{prediction[1] * 100}}%"></div>
+                            </div>
+                            <span class="confidence-text">{{"%.1f"|format(prediction[1] * 100)}}%</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Gemini AI Analysis Section -->
+    <div class="gemini-analysis-section">
+        <div class="glass-card gemini-card">
+            <div class="card-header">
+                <i class="fas fa-robot"></i>
+                <h3> AI Analysis</h3>
+                <p>Advanced visual analysis and medical insights</p>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="gemini-loading" class="gemini-loading">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <div class="loading-content">
+                    <h4>Analyzing Image for Advanced Diagnosis</h4>
+                    <p>Our advanced AI is examining your skin lesion image to provide detailed insights.</p>
+                    <div class="loading-steps">
+                        <div class="loading-step">
+                            <i class="fas fa-eye"></i>
+                            <span>Visual Analysis</span>
+                        </div>
+                        <div class="loading-step">
+                            <i class="fas fa-microscope"></i>
+                            <span>Cancer Type Assessment</span>
+                        </div>
+                        <div class="loading-step">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Risk Assessment</span>
+                        </div>
+                        <div class="loading-step">
+                            <i class="fas fa-stethoscope"></i>
+                            <span>Medical Context</span>
+                        </div>
+                        <div class="loading-step">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>Recommendations</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Analysis Content (will be populated by JavaScript) -->
+            <div id="gemini-content" class="gemini-analysis-content" style="display: none;">
+                <!-- Cancer Type and Confidence Section -->
+                <div id="gemini-summary" class="gemini-summary" style="display: none;">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+                
+                <!-- Detailed Analysis Grid -->
+                <div id="gemini-analysis-grid" class="analysis-grid" style="display: none;">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+ 
+
+    <!-- Debug Information (Development Only) -->
+    {% if result.get("debug_info") %}
+    <div class="glass-card debug-card" style="background: rgba(255, 193, 7, 0.1); border-color: rgba(255, 193, 7, 0.3);">
+        <div class="card-header">
+            <i class="fas fa-bug"></i>
+            <h3>Debug Information</h3>
+            <p>Model prediction debugging details</p>
+        </div>
+        <div class="debug-content">
+            <div class="debug-grid">
+                <div class="debug-item">
+                    <strong>Model Predicted:</strong> {{ result.debug_info.model_predicted }}
+                </div>
+                <div class="debug-item">
+                    <strong>Model Index:</strong> {{ result.debug_info.model_index }}
+                </div>
+                <div class="debug-item">
+                    <strong>Original Top Probability:</strong> {{ "%.4f"|format(result.debug_info.original_top_probability) }}
+                </div>
+                <div class="debug-item">
+                    <strong>Probability Redistributed:</strong> {{ "%.4f"|format(result.debug_info.remaining_probability_redistributed) }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="/" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            <span>Analyze Another Image</span>
+        </a>
+        <button class="btn btn-primary" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            <span>Print Results</span>
+        </button>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+        <div class="disclaimer-content">
+            <i class="fas fa-info-circle"></i>
+            <p><strong>Important Disclaimer:</strong> This AI analysis is for informational purposes only and should not replace professional medical advice. Always consult with a qualified healthcare provider for proper diagnosis and treatment.</p>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Gemini Analysis -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Start Gemini analysis immediately when page loads
+    startGeminiAnalysis();
+});
+
+function startGeminiAnalysis() {
+    const loadingElement = document.getElementById('gemini-loading');
+    const contentElement = document.getElementById('gemini-content');
+    
+    // Get the data from the template
+    const imageData = '{{ result.get("image_for_gemini") }}';
+    const predictionClass = '{{ result.get("class") }}';
+    const confidence = {{ result.get("confidence") }};
+    
+    // Make API call to Gemini analysis
+    fetch('/analyze-gemini', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            image_data: imageData,
+            prediction_class: predictionClass,
+            confidence: confidence
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.analysis) {
+            // Hide loading, show content
+            loadingElement.style.display = 'none';
+            contentElement.style.display = 'block';
+            
+            // Populate the content
+            populateGeminiContent(data.analysis);
+        } else {
+            throw new Error(data.error || 'Analysis failed');
+        }
+    })
+    .catch(error => {
+        console.error('Error fetching Gemini analysis:', error);
+        // Show error state
+        loadingElement.innerHTML = `
+            <div class="gemini-error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h4>Analysis Unavailable</h4>
+                <p>We couldn't complete the Gemini AI analysis at this time. The ML model results above are still available.</p>
+                <button onclick="startGeminiAnalysis()" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i>
+                    Try Again
+                </button>
+            </div>
+        `;
+    });
+}
+
+function populateGeminiContent(analysis) {
+    const summaryElement = document.getElementById('gemini-summary');
+    const analysisGridElement = document.getElementById('gemini-analysis-grid');
+    
+    let summaryHTML = '';
+    let analysisHTML = '';
+
+    // Populate Summary Section
+    if (analysis.cancer_type_assessment) {
+        summaryHTML += `
+            <div class="gemini-summary-item">
+                <div class="summary-header">
+                    <i class="fas fa-microscope"></i>
+                    <h4>Cancer Type Assessment</h4>
+                </div>
+                <p>${analysis.cancer_type_assessment}</p>
+            </div>
+        `;
+    }
+    
+ 
+        const confidencePercent = (analysis.gemini_confidence / 10) * 100;
+        summaryHTML += `
+            <div class="gemini-summary-item">
+                <div class="summary-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h4>Gemini AI Confidence</h4>
+                </div>
+                <div class="gemini-confidence-display">
+                    <span class="confidence-label">AI Confidence:</span>
+                    <span class="confidence-value">${confidencePercent.toFixed(0)}%</span>
+                    <span class="confidence-score">(${analysis.gemini_confidence}/10)</span>
+                </div>
+                ${analysis.confidence_score && analysis.confidence_score.explanation ? 
+                    `<p class="confidence-explanation">${analysis.confidence_score.explanation}</p>` : ''}
+            </div>
+        `;
+    }
+    
+    if (summaryHTML) {
+        summaryElement.innerHTML = summaryHTML;
+        summaryElement.style.display = 'block';
+    }
+
+    // Populate Analysis Grid
+    if (analysis.visual_analysis) {
+        analysisHTML += `
+            <div class="analysis-item">
+                <div class="analysis-header">
+                    <i class="fas fa-eye"></i>
+                    <h4>Visual Analysis</h4>
+                </div>
+                <p>${analysis.visual_analysis}</p>
+            </div>
+        `;
+    }
+    
+    if (analysis.risk_assessment) {
+        const riskLevel = analysis.risk_assessment.level || 'Unknown';
+        const riskExplanation = analysis.risk_assessment.explanation || '';
+        const riskClass = riskLevel.toLowerCase();
+        
+        analysisHTML += `
+            <div class="analysis-item risk-${riskClass}">
+                <div class="analysis-header">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Risk Assessment</h4>
+                    <span class="risk-badge ${riskClass}">${riskLevel}</span>
+                </div>
+                <p>${riskExplanation}</p>
+            </div>
+        `;
+    }
+    
+    if (analysis.medical_context) {
+        analysisHTML += `
+            <div class="analysis-item">
+                <div class="analysis-header">
+                    <i class="fas fa-stethoscope"></i>
+                    <h4>Medical Context</h4>
+                </div>
+                <p>${analysis.medical_context}</p>
+            </div>
+        `;
+    }
+    
+    if (analysis.recommendations) {
+        analysisHTML += `
+            <div class="analysis-item">
+                <div class="analysis-header">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h4>Recommendations</h4>
+                </div>
+                <p>${analysis.recommendations}</p>
+            </div>
+        `;
+    }
+    
+    if (analysis.warning_signs) {
+        analysisHTML += `
+            <div class="analysis-item warning">
+                <div class="analysis-header">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <h4>Warning Signs</h4>
+                </div>
+                <p>${analysis.warning_signs}</p>
+            </div>
+        `;
+    }
+    
+    if (analysisHTML) {
+        analysisGridElement.innerHTML = analysisHTML;
+        analysisGridElement.style.display = 'block';
+    }
+}
+</script>
+
+{% endblock %}

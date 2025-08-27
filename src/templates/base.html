@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Meta tags for SEO and mobile optimization -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="description" content="AI-powered skin cancer detection using deep learning and Gemini AI">
+    <meta name="keywords" content="skin cancer, AI detection, machine learning, dermatology, medical AI">
+    
+    <!-- Page title -->
+    <title>Skin Cancer Detector</title>
+    
+    <!-- External CSS and Fonts -->
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Background blur effect for glassmorphism design -->
+    <div class="background-blur"></div>
+    
+    <!-- Header navigation section -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <!-- Brand/Logo section -->
+                <div class="nav-brand">
+                    <i class="fas fa-microscope"></i>
+                    <span>Skin Cancer Detector</span>
+                </div>
+                
+                <!-- Navigation links -->
+                <div class="nav-links">
+                    <a href="/" class="nav-link active">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-info-circle"></i>
+                        <span>About</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main content area - will be filled by child templates -->
+    <main class="main-content">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer section -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 Skin Cancer Detector. Powered by AI.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript files -->
+    <script src="{{ url_for('static', filename='js/main.js') }}" type="text/javascript"></script>
+</body>
+</html>

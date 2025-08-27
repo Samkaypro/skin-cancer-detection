@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="title-accent">AI-Powered</span>
+            Skin Cancer Detection
+        </h1>
+        <p class="hero-subtitle">
+            Advanced machine learning technology combined with Gemini AI to analyze skin lesions and provide comprehensive insights
+        </p>
+    </div>
+</div>
+
+<div class="upload-section">
+    <div class="glass-card upload-card">
+        <div class="card-header">
+            <i class="fas fa-upload"></i>
+            <h2>Upload Image for Analysis</h2>
+            <p>Get instant results with our advanced AI model and Gemini AI insights</p>
+        </div>
+
+        <form action="/upload" id="upload-file" method="post" enctype="multipart/form-data" class="upload-form">
+            <div class="file-upload-area">
+                <div class="file-drop-zone" id="file-drop-zone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag & drop your image here</p>
+                    <span class="or-divider">or</span>
+                    <label for="customFile" class="file-upload-btn">
+                        <i class="fas fa-folder-open"></i>
+                        Choose File
+                    </label>
+                    <input type="file" class="file-input" name="file" id="customFile" accept="image/*">
+                </div>
+                <div class="file-info" id="file-info" style="display: none;">
+                    <div class="file-preview">
+                        <img id="file-preview-img" src="" alt="Preview">
+                    </div>
+                    <div class="file-details">
+                        <span id="file-name"></span>
+                        <button type="button" class="remove-file-btn" id="remove-file">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="detect-btn" id="btn-predict">
+                <i class="fas fa-search"></i>
+                <span>Analyze with AI</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="divider">
+        <span>or</span>
+    </div>
+
+    <div class="glass-card url-card">
+        <div class="card-header">
+            <i class="fas fa-link"></i>
+            <h3>Analyze from URL</h3>
+            <p>Provide an image URL for remote analysis</p>
+        </div>
+
+        <form action="/classify-url" id="submit-url" method="post" class="url-form">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <i class="fas fa-globe"></i>
+                    <input type="url" name="url" id="url-input" placeholder="Enter image URL" required>
+                </div>
+                <button type="submit" class="detect-btn">
+                    <i class="fas fa-search"></i>
+                    <span>Analyze</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-brain"></i>
+            </div>
+            <h3>Dual AI Analysis</h3>
+            <p>Combines ML model predictions with Gemini AI insights for comprehensive analysis</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <h3>Instant Results</h3>
+            <p>Get analysis results in seconds with detailed confidence scores and AI explanations</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3>Privacy First</h3>
+            <p>Your images are processed securely and never stored permanently</p>
+        </div>
+    </div>
+</div>
+
+<!-- Gemini AI Health Tips Section -->
+<div class="health-tips-section">
+    <div class="glass-card health-tips-card">
+        <div class="card-header">
+            <i class="fas fa-heartbeat"></i>
+            <h3>AI-Powered Health Tips</h3>
+            <p>Personalized skin health advice from Gemini AI</p>
+        </div>
+        <div class="tips-container">
+            {% if health_tips %}
+                <div class="tips-grid">
+                    {% for tip in health_tips %}
+                    <div class="tip-item">
+                        <div class="tip-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <p class="tip-text">{{ tip }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="tips-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading health tips...</p>
+                </div>
+            {% endif %}
+        </div>
+        <div class="tips-footer">
+            <button class="btn btn-secondary" onclick="refreshHealthTips()">
+                <i class="fas fa-sync-alt"></i>
+                <span>Refresh Tips</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="result-section" id="result-section" style="display: none;">
+    <div class="glass-card result-card">
+        <div class="result-content" id="result">
+            <!-- Results will be populated here -->
+        </div>
+    </div>
+</div>
+
+{% endblock %}
